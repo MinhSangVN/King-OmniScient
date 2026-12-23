@@ -1,5 +1,5 @@
 {
-  "champion": "gen2-h256-wdl0",
+  "champion": "gen3-h256",
   "networks": [
     {
       "name": "gen0-h256",
@@ -260,7 +260,7 @@
     },
     {
       "name": "gen2-h256-wdl0",
-      "status": "champion",
+      "status": "superseded",
       "created": "2026-12-23 11:09 UTC",
       "sha256": "8b00f7c20e81f8ad1c6160bf0d42b26e742cb5a87d029d1c2d86a06a61f9f2b3",
       "hidden": 256,
@@ -327,6 +327,79 @@
           "verdict": "rejected"
         }
       }
+    },
+    {
+      "name": "gen3-h256",
+      "status": "champion",
+      "created": "2026-12-23 13:15 UTC",
+      "sha256": "4e5a3871bfe746b55726fe8ef2ed9d04981e94d6dc152fedf1eca4092220c98e",
+      "hidden": 256,
+      "king_buckets": 1,
+      "architecture": "(768x1 -> 256)x2 -> 1x8 SCReLU, mirrored",
+      "train_positions": 14891120,
+      "validation_loss": 0.003376,
+      "epochs": 14,
+      "wdl_weight": 0,
+      "log": "nets/logs/gen3-h256.json",
+      "data": [
+        "gen1.osg",
+        "gen2.osg",
+        "gen3.osg"
+      ],
+      "benchmark": {
+        "opponent": "gen2-h256-wdl0",
+        "file": "benchmark/results/gen3-h256-vs-gen2-h256-wdl0.json",
+        "limit": "10000 nodes",
+        "games": 640,
+        "elo": 43.7,
+        "error95": 22.2,
+        "sprt": {
+          "bounds": [
+            0,
+            10
+          ],
+          "llr": 3.09,
+          "verdict": "accepted"
+        }
+      }
+    },
+    {
+      "name": "gen3-h512",
+      "status": "candidate",
+      "created": "2026-12-23 13:24 UTC",
+      "sha256": "739c124a5bfc2ba24e03a48d6210289ed25a0052b07209bb81f42a2297797b22",
+      "hidden": 512,
+      "king_buckets": 1,
+      "architecture": "(768x1 -> 512)x2 -> 1x8 SCReLU, mirrored",
+      "train_positions": 14891120,
+      "validation_loss": 0.003342,
+      "epochs": 12,
+      "wdl_weight": 0,
+      "log": "nets/logs/gen3-h512.json",
+      "data": [
+        "gen1.osg",
+        "gen2.osg",
+        "gen3.osg"
+      ]
+    },
+    {
+      "name": "gen3-h256-kb4",
+      "status": "candidate",
+      "created": "2026-12-23 13:27 UTC",
+      "sha256": "08dc332cf7fd265a20ded09fc2f50770057956c894c4f3eaac1606d26cbf8f57",
+      "hidden": 256,
+      "king_buckets": 4,
+      "architecture": "(768x4 -> 256)x2 -> 1x8 SCReLU, mirrored",
+      "train_positions": 14891120,
+      "validation_loss": 0.003521,
+      "epochs": 12,
+      "wdl_weight": 0,
+      "log": "nets/logs/gen3-h256-kb4.json",
+      "data": [
+        "gen1.osg",
+        "gen2.osg",
+        "gen3.osg"
+      ]
     }
   ]
 }
