@@ -1,5 +1,5 @@
 {
-  "champion": "gen3-h256",
+  "champion": "gen3-h512",
   "networks": [
     {
       "name": "gen0-h256",
@@ -330,7 +330,7 @@
     },
     {
       "name": "gen3-h256",
-      "status": "champion",
+      "status": "superseded",
       "created": "2026-12-23 13:15 UTC",
       "sha256": "4e5a3871bfe746b55726fe8ef2ed9d04981e94d6dc152fedf1eca4092220c98e",
       "hidden": 256,
@@ -365,7 +365,7 @@
     },
     {
       "name": "gen3-h512",
-      "status": "candidate",
+      "status": "champion",
       "created": "2026-12-23 13:24 UTC",
       "sha256": "739c124a5bfc2ba24e03a48d6210289ed25a0052b07209bb81f42a2297797b22",
       "hidden": 512,
@@ -380,7 +380,23 @@
         "gen1.osg",
         "gen2.osg",
         "gen3.osg"
-      ]
+      ],
+      "benchmark": {
+        "opponent": "gen3-h256",
+        "file": "benchmark/results/gen3-h512-vs-gen3-h256.json",
+        "limit": "10000 nodes",
+        "games": 867,
+        "elo": 31.3,
+        "error95": 18.5,
+        "sprt": {
+          "bounds": [
+            0,
+            10
+          ],
+          "llr": 3.01,
+          "verdict": "accepted"
+        }
+      }
     },
     {
       "name": "gen3-h256-kb4",
