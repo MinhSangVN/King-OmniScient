@@ -1,0 +1,11 @@
+{
+  "engine": "gen2-h256-wdl12",
+  "event": "network test",
+  "date": "2026.12.23",
+  "concurrency": 2,
+  "seconds": 326,
+  "openings": "opening/suite.epd",
+  "results": [
+    {"opponent": "gen2-h256-wdl0", "limit": "10000 nodes", "opponent_limit": "10000 nodes", "games": 1423, "wins": 452, "draws": 470, "losses": 501, "score": 0.4828, "elo": -12.0, "error95": 14.7, "pentanomial": [90, 153, 257, 137, 74], "forfeits": 0, "sprt": {"bounds": [0, 10], "llr": -2.97, "verdict": "rejected"}}
+  ]
+}
