@@ -46,7 +46,7 @@ tests = [
     ("8/8/8/8/8/5k2/6q1/7K w - - 0 1", "go depth 3", {"(none)"}, "checkmated root"),
     ("7k/5Q2/8/8/8/8/8/K7 b - - 0 1", "go depth 3", {"(none)"}, "stalemated root"),
     ("k7/8/1K6/8/8/8/8/7R w - - 0 1", "go depth 5", {"h1h8"}, "rook mate"),
-    ("8/P7/8/8/8/8/k7/7K w - - 0 1", "go depth 8", {"a7a8q", "a7a8r"}, "promotion"),
+    ("8/P7/1k6/8/8/8/8/7K w - - 0 1", "go depth 8", {"a7a8q", "a7a8r"}, "promotion"),
     ("r5rk/5p1p/5R2/4B3/8/8/7P/7K w - - 0 1", "go depth 10", {"f6a6"}, "mate in three (Ra6+)"),
 ]
 for fen, go, want, name in tests:
