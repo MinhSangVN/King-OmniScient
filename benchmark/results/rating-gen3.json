@@ -1,4 +1,7 @@
 {
+ "version": "gen3-h512 + SPSA 1",
+ "limit": "4+0.04",
+ "scale": "CCRL Blitz",
  "rating": 3597,
  "low95": 3565,
  "high95": 3635,
