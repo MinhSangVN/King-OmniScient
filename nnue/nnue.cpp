@@ -15,7 +15,7 @@ bool Loaded = false;
 #ifdef OMNI_EVALFILE
 __asm__(
     ".section .rodata\n"
-    ".balign 64\n"
+    ".balign 64\n.global omni_net_begin\n.global omni_net_end\n"
     "omni_net_begin:\n"
     ".incbin \"" OMNI_EVALFILE "\"\n"
     "omni_net_end:\n"
