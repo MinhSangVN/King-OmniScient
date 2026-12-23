@@ -58,13 +58,11 @@ tune:
 
 pgo:
 	@rm -rf build/pgo && mkdir -p build/pgo
-	$(MAKE) --no-print-directory -B OUT=build/pgo/omniscient PGOFLAGS="-fprofile-generate -fprofile-update=atomic -fprofile-dir=$(CURDIR)/build/pgo" FLTO= engine
+	$(MAKE) --no-print-directory -B OUT=build/pgo/omniscient PGOFLAGS="-fprofile-generate -fprofile-partial-training -fprofile-dir=$(CURDIR)/build/pgo -Wno-uninitialized" FLTO=-flto=1 engine
 	./build/pgo/omniscient bench 14 >/dev/null
-	$(MAKE) --no-print-directory -B PGOFLAGS="-fprofile-use=$(CURDIR)/build/pgo -fprofile-correction -Wno-missing-profile -Wno-coverage-mismatch" FLTO= PGO_TMP=1 engine-pgo-use
-engine-pgo-use:
-	@mkdir -p $(dir $(OUT)) build
-	$(CC) -std=gnu11 -O2 $(ARCHFLAGS) -Ithird_party/fathom -w -c $(TB) -o build/tb-pgo.o
-	$(CXX) $(CXXFLAGS) $(NETFLAG) $(PGOFLAGS) $(CORE) src/main.cpp build/tb-pgo.o -o $(OUT) $(LDFLAGS)
+	$(MAKE) --no-print-directory -B OUT=build/pgo/omniscient PGOFLAGS="-fprofile-use -fprofile-partial-training -fprofile-dir=$(CURDIR)/build/pgo -fprofile-correction -Wno-missing-profile -Wno-coverage-mismatch -Wno-uninitialized" FLTO=-flto=1 engine
+	@mkdir -p $(dir $(OUT))
+	mv build/pgo/omniscient $(OUT)
 
 LIBSRC := $(CORE)
 build/tb-tools.o: $(TB)
