@@ -12,6 +12,306 @@
     98,
     152
    ]
+  },
+  {
+   "feature": "reverse futility pruning",
+   "limit": "nodes=8000",
+   "games": 400,
+   "elo_without": -22.6,
+   "error95": 30.6,
+   "wdl": [
+    136,
+    102,
+    162
+   ]
+  },
+  {
+   "feature": "razoring",
+   "limit": "nodes=8000",
+   "games": 400,
+   "elo_without": -27.0,
+   "error95": 27.1,
+   "wdl": [
+    132,
+    105,
+    163
+   ]
+  },
+  {
+   "feature": "probcut",
+   "limit": "nodes=8000",
+   "games": 400,
+   "elo_without": -1.7,
+   "error95": 29.6,
+   "wdl": [
+    149,
+    100,
+    151
+   ]
+  },
+  {
+   "feature": "internal iterative reduction",
+   "limit": "nodes=8000",
+   "games": 400,
+   "elo_without": -0.0,
+   "error95": 29.4,
+   "wdl": [
+    145,
+    110,
+    145
+   ]
+  },
+  {
+   "feature": "late move pruning",
+   "limit": "nodes=8000",
+   "games": 400,
+   "elo_without": -41.0,
+   "error95": 29.6,
+   "wdl": [
+    121,
+    111,
+    168
+   ]
+  },
+  {
+   "feature": "futility pruning",
+   "limit": "nodes=8000",
+   "games": 400,
+   "elo_without": -21.7,
+   "error95": 27.9,
+   "wdl": [
+    121,
+    133,
+    146
+   ]
+  },
+  {
+   "feature": "SEE pruning",
+   "limit": "nodes=8000",
+   "games": 400,
+   "elo_without": -105.6,
+   "error95": 29.6,
+   "wdl": [
+    96,
+    90,
+    214
+   ]
+  },
+  {
+   "feature": "history pruning",
+   "limit": "nodes=8000",
+   "games": 400,
+   "elo_without": 20.9,
+   "error95": 30.1,
+   "wdl": [
+    161,
+    102,
+    137
+   ]
+  },
+  {
+   "feature": "singular extensions",
+   "limit": "nodes=8000",
+   "games": 400,
+   "elo_without": -4.3,
+   "error95": 29.3,
+   "wdl": [
+    145,
+    105,
+    150
+   ]
+  },
+  {
+   "feature": "late move reductions",
+   "limit": "nodes=8000",
+   "games": 400,
+   "elo_without": -103.7,
+   "error95": 30.8,
+   "wdl": [
+    98,
+    88,
+    214
+   ]
+  },
+  {
+   "feature": "killer move",
+   "limit": "nodes=8000",
+   "games": 400,
+   "elo_without": 2.6,
+   "error95": 26.9,
+   "wdl": [
+    146,
+    111,
+    143
+   ]
+  },
+  {
+   "feature": "countermove",
+   "limit": "nodes=8000",
+   "games": 400,
+   "elo_without": 11.3,
+   "error95": 27.2,
+   "wdl": [
+    151,
+    111,
+    138
+   ]
+  },
+  {
+   "feature": "continuation history",
+   "limit": "nodes=8000",
+   "games": 400,
+   "elo_without": -47.2,
+   "error95": 29.6,
+   "wdl": [
+    115,
+    116,
+    169
+   ]
+  },
+  {
+   "feature": "pawn-structure history",
+   "limit": "nodes=8000",
+   "games": 400,
+   "elo_without": 18.3,
+   "error95": 30.8,
+   "wdl": [
+    161,
+    99,
+    140
+   ]
+  },
+  {
+   "feature": "correction history",
+   "limit": "nodes=8000",
+   "games": 400,
+   "elo_without": -68.6,
+   "error95": 26.5,
+   "wdl": [
+    107,
+    108,
+    185
+   ]
+  },
+  {
+   "feature": "threat-aware butterfly history",
+   "limit": "nodes=8000",
+   "games": 400,
+   "elo_without": -28.7,
+   "error95": 28.8,
+   "wdl": [
+    127,
+    113,
+    160
+   ]
+  },
+  {
+   "feature": "qsearch futility",
+   "limit": "nodes=8000",
+   "games": 400,
+   "elo_without": -6.9,
+   "error95": 29.2,
+   "wdl": [
+    149,
+    94,
+    157
+   ]
+  },
+  {
+   "feature": "mate distance pruning",
+   "limit": "nodes=8000",
+   "games": 400,
+   "elo_without": 0.9,
+   "error95": 8.2,
+   "wdl": [
+    155,
+    91,
+    154
+   ]
+  },
+  {
+   "feature": "aspiration windows",
+   "limit": "nodes=8000",
+   "games": 400,
+   "elo_without": -13.0,
+   "error95": 29.2,
+   "wdl": [
+    131,
+    123,
+    146
+   ]
+  },
+  {
+   "feature": "upcoming-repetition detection",
+   "limit": "nodes=8000",
+   "games": 400,
+   "elo_without": -14.8,
+   "error95": 28.3,
+   "wdl": [
+    144,
+    95,
+    161
+   ]
+  },
+  {
+   "feature": "TT cutoffs",
+   "limit": "nodes=8000",
+   "games": 400,
+   "elo_without": -57.9,
+   "error95": 29.5,
+   "wdl": [
+    117,
+    100,
+    183
+   ]
+  },
+  {
+   "feature": "double/triple/negative extensions",
+   "limit": "nodes=8000",
+   "games": 400,
+   "elo_without": -8.7,
+   "error95": 28.4,
+   "wdl": [
+    140,
+    110,
+    150
+   ]
+  },
+  {
+   "feature": "hindsight depth adjustment",
+   "limit": "nodes=8000",
+   "games": 400,
+   "elo_without": 13.9,
+   "error95": 30.0,
+   "wdl": [
+    154,
+    108,
+    138
+   ]
+  },
+  {
+   "feature": "check extension",
+   "limit": "nodes=8000",
+   "games": 400,
+   "elo_without": -18.3,
+   "error95": 28.9,
+   "wdl": [
+    136,
+    107,
+    157
+   ]
+  },
+  {
+   "feature": "material scaling of eval",
+   "limit": "nodes=8000",
+   "games": 400,
+   "elo_without": -11.3,
+   "error95": 27.3,
+   "wdl": [
+    132,
+    123,
+    145
+   ]
   }
  ]
 }

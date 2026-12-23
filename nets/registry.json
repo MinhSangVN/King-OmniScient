@@ -1,9 +1,9 @@
 {
-  "champion": "gen0-h256",
+  "champion": "gen1-h256-e10",
   "networks": [
     {
       "name": "gen0-h256",
-      "status": "champion",
+      "status": "superseded",
       "created": "2026-12-23 07:33 UTC",
       "sha256": "eec06d755dd0ce9eadbd507b976089147620c633d6b0d15e5204082e0215f83f",
       "hidden": 256,
@@ -24,6 +24,91 @@
         "games": 823,
         "elo": 39.0,
         "error95": 21.3,
+        "sprt": {
+          "bounds": [
+            0,
+            10
+          ],
+          "llr": 2.95,
+          "verdict": "accepted"
+        }
+      }
+    },
+    {
+      "name": "gen1-h256",
+      "status": "superseded",
+      "created": "2026-12-23 09:07 UTC",
+      "sha256": "d2cd870c394366a9f9170c404bd6f30ebb2c0a38bb78802b48fb4d21a2a906aa",
+      "hidden": 256,
+      "king_buckets": 1,
+      "architecture": "(768x1 -> 256)x2 -> 1x8 SCReLU, mirrored",
+      "train_positions": 3582322,
+      "validation_loss": 0.009906,
+      "epochs": 24,
+      "wdl_weight": 0.25,
+      "log": "nets/logs/gen1-h256.json",
+      "data": [
+        "gen0.osg",
+        "gen1.osg"
+      ],
+      "benchmark": {
+        "opponent": "gen0-h256",
+        "file": "benchmark/results/gen1-h256-vs-gen0-h256.json",
+        "limit": "10000 nodes",
+        "games": 254,
+        "elo": 88.0,
+        "error95": 34.6,
+        "sprt": {
+          "bounds": [
+            0,
+            10
+          ],
+          "llr": 2.98,
+          "verdict": "accepted"
+        }
+      }
+    },
+    {
+      "name": "gen1only-h256",
+      "status": "candidate",
+      "created": "2026-12-23 09:08 UTC",
+      "sha256": "16f32c1a3b80d54dd4eabaf37a239174a03ac36a0b41df527a883307ea425a34",
+      "hidden": 256,
+      "king_buckets": 1,
+      "architecture": "(768x1 -> 256)x2 -> 1x8 SCReLU, mirrored",
+      "train_positions": 1724389,
+      "validation_loss": 0.010261,
+      "epochs": 20,
+      "wdl_weight": 0.25,
+      "log": "nets/logs/gen1only-h256.json",
+      "data": [
+        "gen1.osg"
+      ]
+    },
+    {
+      "name": "gen1-h256-e10",
+      "status": "champion",
+      "created": "2026-12-23 09:10 UTC",
+      "sha256": "fd1bb21beb9e89a894d63142fec5efa84c9e2ccadc05c77246c639afdf9a8296",
+      "hidden": 256,
+      "king_buckets": 1,
+      "architecture": "(768x1 -> 256)x2 -> 1x8 SCReLU, mirrored",
+      "train_positions": 3582322,
+      "validation_loss": 0.009626,
+      "epochs": 10,
+      "wdl_weight": 0.25,
+      "log": "nets/logs/gen1-h256-e10.json",
+      "data": [
+        "gen0.osg",
+        "gen1.osg"
+      ],
+      "benchmark": {
+        "opponent": "gen1-h256",
+        "file": "benchmark/results/gen1-h256-e10-vs-gen1-h256.json",
+        "limit": "10000 nodes",
+        "games": 1575,
+        "elo": 21.6,
+        "error95": 14.9,
         "sprt": {
           "bounds": [
             0,
