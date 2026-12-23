@@ -1,0 +1,32 @@
+{
+ "rating": 3597,
+ "low95": 3565,
+ "high95": 3635,
+ "games": 360,
+ "anchors": {
+  "stash32": 3240.0,
+  "stash35": 3345.0,
+  "stash37": 3421.0
+ },
+ "stash32": {
+  "games": 120,
+  "win": 96,
+  "draw": 20,
+  "loss": 4,
+  "performance": 3592
+ },
+ "stash35": {
+  "games": 120,
+  "win": 86,
+  "draw": 26,
+  "loss": 8,
+  "performance": 3614
+ },
+ "stash37": {
+  "games": 120,
+  "win": 66,
+  "draw": 41,
+  "loss": 13,
+  "performance": 3586
+ }
+}
