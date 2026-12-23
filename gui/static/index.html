@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OmniScient</title>
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section class="table" aria-label="Chess board">
+    <div class="side" id="top-side"><span class="who"></span><span class="taken"></span></div>
+    <div class="board-row">
+      <div class="evalbar" id="evalbar" role="img" aria-label="Evaluation"><div class="fill"></div><span class="num">0.0</span></div>
+      <div class="board" id="board"><svg class="arrows" viewBox="0 0 800 800" aria-hidden="true"></svg></div>
+    </div>
+    <div class="side" id="bottom-side"><span class="who"></span><span class="taken"></span></div>
+  </section>
+
+  <aside>
+    <img class="logo" src="logo.webp" width="768" height="500" alt="OmniScient">
+
+    <div class="engine">
+      <div class="headline">
+        <span id="score" class="score">0.00</span>
+        <span id="status" class="status" role="status">Loading engine</span>
+      </div>
+      <dl class="stats">
+        <div><dt>Best move</dt><dd id="best">–</dd></div>
+        <div><dt>Depth</dt><dd id="depth">–</dd></div>
+        <div><dt>Nodes</dt><dd id="nodes">–</dd></div>
+        <div><dt>Nodes/s</dt><dd id="nps">–</dd></div>
+      </dl>
+      <p class="pv" id="pv"></p>
+    </div>
+
+    <div class="moves-wrap">
+      <svg id="graph" class="graph" viewBox="0 0 300 48" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <ol id="moves" class="moves"></ol>
+    </div>
+
+    <div class="controls">
+      <div class="buttons">
+        <button id="new" class="primary">New game</button>
+        <button id="undo">Take back</button>
+        <button id="analyse" aria-pressed="false">Analyse</button>
+        <button id="flip">Flip</button>
+      </div>
+      <div class="fields">
+        <label>You play
+          <select id="color"><option value="w">White</option><option value="b">Black</option><option value="n">Both sides</option></select>
+        </label>
+        <label>Strength
+          <select id="elo"><option value="0">Full</option><option value="2600">High</option><option value="2100">Club</option><option value="1600">Casual</option><option value="1100">Beginner</option></select>
+        </label>
+        <label>Time per move
+          <select id="time"><option value="300">0.3 s</option><option value="1000" selected>1 s</option><option value="3000">3 s</option><option value="10000">10 s</option></select>
+        </label>
+      </div>
+      <form id="fenform" class="fen"><input id="fen" aria-label="Position (FEN)" spellcheck="false" autocomplete="off"><button>Set FEN</button></form>
+    </div>
+  </aside>
+</main>
+<dialog id="promo" aria-label="Choose promotion"></dialog>
+<script src="app.js"></script>
+</body>
+</html>
