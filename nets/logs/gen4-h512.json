@@ -1,0 +1,20 @@
+{
+  "version": "gen4-h512",
+  "architecture": "(768x1 -> 512)x2 -> 1x8 SCReLU, mirrored",
+  "data": "data/gen2.osg,data/gen3.osg,data/gen4.osg",
+  "dataset": {"games": 243089, "plies": 28761578, "positions_kept": 21035200, "in_check": 2536995, "tactical_best_move": 5117417, "decided": 71784, "white_win": 0.356, "draw": 0.295, "black_win": 0.350, "opening": 0.218, "middlegame": 0.233, "endgame": 0.549, "opposite_castling": 0.0449, "material_imbalance": 0.587, "sharp": 0.144, "src_random": 0.566, "src_book": 0.348, "src_endgame": 0.023, "src_imbalance": 0.062},
+  "train_positions": 20702713,
+  "validation_positions": 332487,
+  "epochs": 14,
+  "batch": 16384,
+  "lr": [0.001, 2e-05],
+  "wdl_weight": 0,
+  "weight_decay": 0.01,
+  "seed": 42,
+  "resumed_from": "",
+  "final_train_loss": 0.002755,
+  "final_validation_loss": 0.003212,
+  "final_validation_result_loss": 0.086119,
+  "seconds": 586,
+  "history_train_val_result": [[0.009264, 0.004006, 0.087994], [0.003661, 0.003632, 0.087152], [0.003373, 0.003497, 0.086802], [0.003209, 0.003422, 0.086610], [0.003099, 0.003355, 0.086523], [0.003017, 0.003324, 0.086457], [0.002952, 0.003292, 0.086351], [0.002901, 0.003268, 0.086318], [0.002858, 0.003254, 0.086267], [0.002824, 0.003241, 0.086214], [0.002797, 0.003228, 0.086197], [0.002777, 0.003216, 0.086142], [0.002763, 0.003214, 0.086134], [0.002755, 0.003212, 0.086119]]
+}
