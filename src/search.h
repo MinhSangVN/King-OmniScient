@@ -28,6 +28,7 @@ struct RootMove {
     explicit RootMove(Move m = MOVE_NONE) : move(m) {}
     Move move;
     int score = -SCORE_INF, prev = -SCORE_INF, avg = SCORE_NONE;
+    int tbWdl = SCORE_NONE;  // tablebase value of a tablebase root, -2 .. 2
     int seldepth = 0;
     u64 nodes = 0;
     bool lower = false, upper = false;

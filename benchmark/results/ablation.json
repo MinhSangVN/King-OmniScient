@@ -1,0 +1,17 @@
+{
+ "note": "Elo of the engine with one technique disabled, against the complete engine",
+ "rows": [
+  {
+   "feature": "null-move pruning",
+   "limit": "nodes=8000",
+   "games": 400,
+   "elo_without": -1.7,
+   "error95": 30.1,
+   "wdl": [
+    150,
+    98,
+    152
+   ]
+  }
+ ]
+}

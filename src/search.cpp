@@ -849,6 +849,7 @@ void Engine::report(const Worker& w, int depth, int i) const {
     const u64 n = total_nodes();
     std::ostringstream o;
     int s = r.score == -SCORE_INF ? r.prev : r.score;
+    if (r.tbWdl != SCORE_NONE && std::abs(s) < SCORE_MATE_IN_MAX) s = r.tbWdl == 2 ? 20000 : r.tbWdl == -2 ? -20000 : 0;
     o << "info depth " << depth << " seldepth " << r.seldepth << " multipv " << i + 1 << " score ";
     if (std::abs(s) >= SCORE_MATE_IN_MAX) o << "mate " << (s > 0 ? (SCORE_MATE - s + 1) / 2 : -(SCORE_MATE + s) / 2);
     else o << "cp " << s;

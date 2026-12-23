@@ -34,7 +34,7 @@ bool filter_root(const Position& p, std::vector<RootMove>& moves) {
             if (int(TB_GET_FROM(*x)) != m.from() || int(TB_GET_TO(*x)) != m.to()) continue;
             if (promo[TB_GET_PROMOTES(*x)] != (m.is_promo() ? m.promo_type() : NO_TYPE)) continue;
             const int w = int(TB_GET_WDL(*x)), d = int(TB_GET_DTZ(*x));
-            return w * 10000 + (w == TB_WIN ? -d : 0);
+            return w * 10000 + (w == TB_WIN ? 9999 - d : 0);
         }
         return -1;
     };
@@ -42,6 +42,7 @@ bool filter_root(const Position& p, std::vector<RootMove>& moves) {
     for (const RootMove& m : moves) bestRank = std::max(bestRank, rank(m.move));
     if (bestRank < 0) return false;
     std::erase_if(moves, [&](const RootMove& m) { return rank(m.move) != bestRank; });
+    for (RootMove& m : moves) m.tbWdl = bestRank / 10000 - 2;
     return true;
 }
 }  // namespace omni::syzygy

@@ -201,7 +201,11 @@ function think() {
   searching++;
   if (state.result !== "*") {
     $("status").textContent = state.reason[0].toUpperCase() + state.reason.slice(1);
-    if (state.result !== "1/2-1/2") $("score").textContent = state.result;
+    const w = { "1-0": 1, "0-1": 0 }[state.result] ?? 0.5, bar = $("evalbar");
+    $("score").textContent = state.result.replace("1/2-1/2", "½–½").replace("-", "–");
+    bar.querySelector(".fill").style.height = w * 100 + "%";
+    bar.querySelector(".num").textContent = "";
+    if (live()) { game.evals[game.view] = w; graph(); }
     return;
   }
   if (analysing) return search(60000, false);
