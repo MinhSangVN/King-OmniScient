@@ -1,5 +1,5 @@
 {
-  "champion": "gen4-h512",
+  "champion": "gen4-h512-e36",
   "networks": [
     {
       "name": "gen0-h256",
@@ -419,7 +419,7 @@
     },
     {
       "name": "gen4-h512",
-      "status": "champion",
+      "status": "superseded",
       "created": "2026-12-23 18:14 UTC",
       "sha256": "7a153f61d8d05972b551851f01209eedf6d6b9f0a473fbda601eb1ab43032850",
       "hidden": 512,
@@ -448,6 +448,42 @@
             10
           ],
           "llr": 2.96,
+          "verdict": "accepted"
+        }
+      }
+    },
+    {
+      "name": "gen4-h512-e36",
+      "status": "champion",
+      "created": "2026-12-23 18:50 UTC",
+      "sha256": "c76e7860d7a3679c4ed1f0e3c9b52ac3b57219218947407e54fcbfaf0266e9b3",
+      "hidden": 512,
+      "king_buckets": 1,
+      "architecture": "(768x1 -> 512)x2 -> 1x8 SCReLU, mirrored",
+      "train_positions": 22431569,
+      "validation_loss": 0.003267,
+      "epochs": 36,
+      "wdl_weight": 0,
+      "log": "nets/logs/gen4-h512-e36.json",
+      "data": [
+        "gen1.osg",
+        "gen2.osg",
+        "gen3.osg",
+        "gen4.osg"
+      ],
+      "benchmark": {
+        "opponent": "gen4-h512",
+        "file": "benchmark/results/gen4-h512-e36-vs-gen4-h512.json",
+        "limit": "10000 nodes",
+        "games": 1114,
+        "elo": 24.7,
+        "error95": 16.1,
+        "sprt": {
+          "bounds": [
+            0,
+            10
+          ],
+          "llr": 2.95,
           "verdict": "accepted"
         }
       }
