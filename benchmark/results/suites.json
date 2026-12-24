@@ -1,0 +1,67 @@
+{
+ "engine": "bin/omniscient",
+ "suites": {
+  "tactical": {
+   "solved": 165,
+   "positions": 176,
+   "nodes": 200000,
+   "by_theme": {
+    "discovered_attack": [
+     1,
+     1
+    ],
+    "exchange_sacrifice": [
+     2,
+     2
+    ],
+    "fork": [
+     12,
+     13
+    ],
+    "king_attack": [
+     52,
+     56
+    ],
+    "mating_attack": [
+     1,
+     1
+    ],
+    "pawn_break": [
+     34,
+     37
+    ],
+    "pin": [
+     1,
+     1
+    ],
+    "promotion": [
+     1,
+     1
+    ],
+    "quiet_tactic": [
+     72,
+     75
+    ],
+    "sacrifice": [
+     27,
+     31
+    ],
+    "skewer": [
+     9,
+     10
+    ]
+   }
+  },
+  "positional": {
+   "solved": 172,
+   "positions": 200,
+   "nodes": 200000,
+   "by_theme": {
+    "positional": [
+     172,
+     200
+    ]
+   }
+  }
+ }
+}

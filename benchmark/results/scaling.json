@@ -1,0 +1,24 @@
+{
+ "depth": 20,
+ "cpus": 2,
+ "rows": [
+  {
+   "threads": 1,
+   "nps": 3180746,
+   "seconds_to_depth": 1.65,
+   "oversubscribed": false
+  },
+  {
+   "threads": 2,
+   "nps": 6344352,
+   "seconds_to_depth": 1.28,
+   "oversubscribed": false
+  },
+  {
+   "threads": 4,
+   "nps": 6903084,
+   "seconds_to_depth": 1.47,
+   "oversubscribed": true
+  }
+ ]
+}

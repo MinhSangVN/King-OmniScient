@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Regenerate docs/benchmarks.md from the recorded results, so no number is typed by hand."""
-import glob, json, os
+import glob, json, os, re
 
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 J = lambda p: json.load(open(p)) if os.path.exists(p) else None
@@ -20,6 +20,13 @@ for p in sorted(glob.glob("benchmark/results/rating-*.json")):
     if "version" in r and r["scale"].startswith("CCRL Blitz"):
         for k, a in r["anchors"].items():
             w(f"| {r['version']} | {k} | {a:.0f} | {r[k]['win']} | {r[k]['draw']} | {r[k]['loss']} | {r[k]['performance']} |")
+g = open("benchmark/pgn/sf19-match.pgn").read().split("[Event ")[1:]
+w("\nThe two versions were measured at different time controls and against different anchors, so their ratings must not be subtracted. Against the one\nshared opponent, Stash 37, the two performances are equal within the error, although the internal tests below show clear gains.")
+w("\n## Stockfish 19 showcase\n\nFive games at 60+0.6, 1 thread and 128 MB hash each, alternating colours, no adjudication, no book, no tablebases. Openings are the first three\ndrawn from the suite with a fixed seed; the fifth game has no reverse game. **Five games are a demonstration, not a strength measurement.**\nPGN: `benchmark/pgn/sf19-match.pgn`.\n\n| Game | White | Black | Result | Moves | End |\n|---|---|---|---|---|---|")
+for i, x in enumerate(g, 1):
+    h = dict(re.findall(r'\[(\w+) "(.*?)"\]', x))
+    w(f"| {i} | {h['White']} | {h['Black']} | {h['Result']} | {(int(h['PlyCount']) + 1) // 2} | {h['Termination']} |")
+w("\nTwo earlier games at 30+0.3 with an earlier network (gen3-h512) were both lost (`benchmark/pgn/sf19-2games.pgn`).")
 w("\n## Networks\n\nEach network plays the champion of its time. Rejected networks are listed too.\n")
 w("| Network | Positions | Validation loss | Opponent | Games | Elo at 10,000 nodes | Decision |\n|---|---|---|---|---|---|---|")
 for n in J("nets/registry.json")["networks"]:
@@ -33,7 +40,7 @@ for p in sorted(glob.glob("benchmark/results/*.json")):
     if "results" not in r or r.get("event") == "network test":
         continue
     for x in r["results"]:
-        if r.get("event") != "anchor gauntlet" and abs(x["elo"]) < 1500:
+        if r.get("event") not in ("anchor gauntlet", "Stockfish 19 showcase") and abs(x["elo"]) < 1500:
             v = x["sprt"]["verdict"]
             w(f"| {r['engine']} | {x['opponent']} | {x['limit']} | {x['games']} | {x['elo']:+.1f} ± {x['error95']} | {v if v != 'none' else 'fixed length'} |")
 a = J("benchmark/results/ablation.json")
@@ -44,7 +51,7 @@ if a:
         w(f"| {r['feature']} | {r['elo_without']:+.1f} ± {r['error95']} | {'yes' if abs(r['elo_without']) > r['error95'] else 'no'} |")
 s = J("benchmark/results/scaling.json")
 if s:
-    w(f"\n## Thread scaling\n\n{s['cpus']} hardware threads on one physical core. Rows above that count only show oversubscription.\n\n| Threads | Nodes/s | Time to depth {s['depth']} |\n|---|---|---|")
+    w(f"\n## Thread scaling\n\n{s['cpus']} virtual CPUs. Rows above that count only show oversubscription.\n\n| Threads | Nodes/s | Time to depth {s['depth']} |\n|---|---|---|")
     for r in s["rows"]:
         w(f"| {r['threads']}{' (oversubscribed)' if r['oversubscribed'] else ''} | {r['nps']:,} | {r['seconds_to_depth']} s |")
 s = J("benchmark/results/suites.json")

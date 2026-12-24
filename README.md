@@ -12,9 +12,25 @@ A UCI chess engine written from scratch in C++20, with its own NNUE evaluation t
 
 ## Strength
 
-<!-- RATING -->
+**The target has not been reached.** The current version (network `gen5-h512`) was measured over 360 games at 8+0.08 against engines with
+official CCRL ratings:
 
-The project target is more than 3650 Elo. See [docs/benchmarks.md](docs/benchmarks.md) for the method, all results and their limits.
+| Scale | Estimate | 95% interval |
+|---|---|---|
+| CCRL Blitz anchors | **3548** | 3518 to 3575 |
+| CCRL 40/15 anchors | **3480** | 3451 to 3507 |
+
+| Opponent | + | = | − | Score |
+|---|---|---|---|---|
+| Patricia 5.0 | 35 | 56 | 29 | 52.5% |
+| Patricia 4.0 | 46 | 39 | 35 | 54.6% |
+| Stash 37.0 | 66 | 38 | 16 | 70.8% |
+
+These are our own estimates on one small machine, not CCRL ratings. In a five-game showcase, Stockfish 19 won 2 games and 3 were
+drawn.
+
+
+The project target is more than 3650 Elo, which is above the current number one of the CCRL 40/15 list (3649, 18 December 2026). See [docs/benchmarks.md](docs/benchmarks.md) for the method, all results and their limits.
 
 ## Build
 

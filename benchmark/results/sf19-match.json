@@ -1,0 +1,11 @@
+{
+  "engine": "OmniScient 1.0",
+  "event": "Stockfish 19 showcase",
+  "date": "2026.12.24",
+  "concurrency": 1,
+  "seconds": 863,
+  "openings": "opening/suite.epd",
+  "results": [
+    {"opponent": "Stockfish 19", "limit": "60+0.6", "opponent_limit": "60+0.6", "games": 5, "wins": 0, "draws": 3, "losses": 2, "score": 0.3000, "elo": -147.2, "error95": -0.0, "pentanomial": [0, 2, 0, 0, 0], "forfeits": 0, "sprt": {"bounds": [0, 5], "llr": 0.00, "verdict": "none"}}
+  ]
+}

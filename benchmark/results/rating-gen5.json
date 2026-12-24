@@ -1,0 +1,35 @@
+{
+ "version": "gen5-h512",
+ "limit": "8+0.08",
+ "scale": "CCRL Blitz",
+ "rating": 3548,
+ "low95": 3518,
+ "high95": 3575,
+ "games": 360,
+ "anchors": {
+  "Patricia-5.0": 3541.0,
+  "Patricia-4.0": 3482.0,
+  "Stash-37.0": 3421.0
+ },
+ "Patricia-5.0": {
+  "games": 120,
+  "win": 35,
+  "draw": 56,
+  "loss": 29,
+  "performance": 3558
+ },
+ "Patricia-4.0": {
+  "games": 120,
+  "win": 46,
+  "draw": 39,
+  "loss": 35,
+  "performance": 3514
+ },
+ "Stash-37.0": {
+  "games": 120,
+  "win": 66,
+  "draw": 38,
+  "loss": 16,
+  "performance": 3575
+ }
+}

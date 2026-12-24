@@ -1,0 +1,13 @@
+{
+  "engine": "OmniScient",
+  "event": "anchor gauntlet",
+  "date": "2026.12.24",
+  "concurrency": 2,
+  "seconds": 3831,
+  "openings": "opening/suite.epd",
+  "results": [
+    {"opponent": "Patricia-5.0", "limit": "8+0.08", "opponent_limit": "8+0.08", "games": 120, "wins": 35, "draws": 56, "losses": 29, "score": 0.5250, "elo": 17.4, "error95": 42.6, "pentanomial": [1, 18, 19, 18, 4], "forfeits": 0, "sprt": {"bounds": [0, 5], "llr": 0.00, "verdict": "none"}},
+    {"opponent": "Patricia-4.0", "limit": "8+0.08", "opponent_limit": "8+0.08", "games": 120, "wins": 46, "draws": 39, "losses": 35, "score": 0.5458, "elo": 31.9, "error95": 49.9, "pentanomial": [5, 10, 22, 15, 8], "forfeits": 0, "sprt": {"bounds": [0, 5], "llr": 0.00, "verdict": "none"}},
+    {"opponent": "Stash-37.0", "limit": "8+0.08", "opponent_limit": "8+0.08", "games": 120, "wins": 66, "draws": 38, "losses": 16, "score": 0.7083, "elo": 154.1, "error95": 51.2, "pentanomial": [0, 6, 15, 22, 17], "forfeits": 0, "sprt": {"bounds": [0, 5], "llr": 0.00, "verdict": "none"}}
+  ]
+}
