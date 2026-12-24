@@ -79,13 +79,15 @@ def train(a, name, data):
     must(["make", "-s", "-B", "bin/train", *arch(a)])
     cmd = ["bin/train", "--data", data, "--out", net, "--epochs", str(a.epochs), "--wdl", str(a.wdl), "--lr", str(a.lr),
            "--threads", str(a.threads), "--log", log, "--version", name]
+    if a.init:
+        cmd += ["--init", a.init]
     must(cmd)
     t = json.load(open(log))
     r = load()
     e = entry(r, name)
     e.update({"created": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "sha256": sha(net), "hidden": a.hidden, "king_buckets": a.king_buckets,
               "architecture": t["architecture"], "train_positions": t["train_positions"], "validation_loss": t["final_validation_loss"],
-              "epochs": t["epochs"], "wdl_weight": t["wdl_weight"], "log": log, "data": [os.path.basename(x) for x in data.split(",")]})
+              "epochs": t["epochs"], "wdl_weight": t["wdl_weight"], "initialised_from": os.path.basename(a.init or ""), "log": log, "data": [os.path.basename(x) for x in data.split(",")]})
     save(r)
     return net
 
@@ -137,6 +139,7 @@ def main():
     p.add_argument("--nodes", type=int, default=5000)
     p.add_argument("--threads", type=int, default=os.cpu_count())
     p.add_argument("--epochs", type=int, default=12)
+    p.add_argument("--init", help="continue from this network instead of starting from random weights")
     p.add_argument("--wdl", type=float, default=0.0)
     p.add_argument("--lr", type=float, default=0.001)
     p.add_argument("--hidden", type=int, default=256)

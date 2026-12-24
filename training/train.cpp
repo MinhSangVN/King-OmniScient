@@ -1,7 +1,7 @@
 // OmniScient NNUE trainer (CPU, no external dependencies).
 //
 // train --data a.osg[,b.osg...] --out nets/x.nnue [--epochs 30] [--batch 16384] [--lr 0.001]
-//       [--lr-end 0.00002] [--wdl 0.25] [--threads 2] [--resume ckpt] [--log log.json]
+//       [--lr-end 0.00002] [--wdl 0.25] [--threads 2] [--resume ckpt] [--init net.nnue] [--log log.json]
 //       [--report]  (only print data set statistics)
 //
 // Loss: ( sigmoid(out) - target )^2,
@@ -29,7 +29,12 @@ static float sigmoid(float x) { return 1.0f / (1.0f + std::exp(-x)); }
 
 // Parameters live in one flat array: ftW[INPUTS][H], ftB[H], outW[OB][2H], outB[OB].
 static constexpr size_t N_FT = size_t(INPUTS) * HIDDEN, OFF_FTB = N_FT, OFF_OW = OFF_FTB + HIDDEN,
-                        OFF_OB = OFF_OW + size_t(OUTPUT_BUCKETS) * 2 * HIDDEN, N_PARAM = OFF_OB + OUTPUT_BUCKETS;
+                        OFF_OB = OFF_OW + size_t(OUTPUT_BUCKETS) * 2 * HIDDEN, N_NET = OFF_OB + OUTPUT_BUCKETS;
+// With king buckets the inputs are factorised: every bucket is a shared base plus its own delta.
+// The base (stored behind the network) sees all positions, so buckets do not dilute the data.
+// Both are merged when the network is exported.
+static constexpr bool FACTOR = nnue::KING_BUCKETS > 1;
+static constexpr size_t OFF_BASE = (N_NET + 15) & ~size_t(15), N_PARAM = FACTOR ? OFF_BASE + size_t(768) * HIDDEN : N_NET;
 using Vec = std::vector<float>;
 
 struct AlignedBuf {
@@ -62,7 +67,10 @@ static double run_batch(const float* __restrict w, float* __restrict g, Batch b,
             for (int k = 0; k < n; k++) {
                 feat[s][k] = nnue::feature(persp[s], ks[persp[s]], pcs[k], sqs[k]);
                 const float* __restrict c = w + size_t(feat[s][k]) * HIDDEN;
-                for (int j = 0; j < HIDDEN; j++) a[j] += c[j];
+                if constexpr (FACTOR) {
+                    const float* __restrict q = w + OFF_BASE + size_t(feat[s][k] % 768) * HIDDEN;
+                    for (int j = 0; j < HIDDEN; j++) a[j] += c[j] + q[j];
+                } else for (int j = 0; j < HIDDEN; j++) a[j] += c[j];
             }
             for (int j = 0; j < HIDDEN; j++) { float v = std::min(std::max(a[j], 0.0f), 1.0f); act[s][j] = v; }
         }
@@ -98,6 +106,10 @@ static double run_batch(const float* __restrict w, float* __restrict g, Batch b,
             for (int k = 0; k < n; k++) {
                 float* __restrict gc = g + size_t(feat[s][k]) * HIDDEN;
                 for (int j = 0; j < HIDDEN; j++) gc[j] += bk[j];
+                if constexpr (FACTOR) {
+                    float* __restrict gq = g + OFF_BASE + size_t(feat[s][k] % 768) * HIDDEN;
+                    for (int j = 0; j < HIDDEN; j++) gq[j] += bk[j];
+                }
             }
         }
     }
@@ -109,13 +121,39 @@ static bool export_net(const std::string& path, const float* w) {
     FILE* f = fopen(path.c_str(), "wb");
     if (!f) return false;
     fwrite(&h, sizeof h, 1, f);
-    std::vector<i16> q(N_PARAM);
+    std::vector<i16> q(N_NET);
     auto rnd = [](float x) { return i16(std::lround(std::clamp(x, -32000.0f, 32000.0f))); };
-    for (size_t i = 0; i < OFF_OW; i++) q[i] = rnd(w[i] * nnue::QA);
+    for (size_t i = 0; i < OFF_OW; i++) {
+        float v = w[i];
+        if constexpr (FACTOR) if (i < N_FT) v += w[OFF_BASE + i % (size_t(768) * HIDDEN)];
+        q[i] = rnd(v * nnue::QA);
+    }
     for (size_t i = OFF_OW; i < OFF_OB; i++) q[i] = i16(std::clamp(std::lround(w[i] * nnue::QB), -127L, 127L));
     fwrite(q.data(), 2, OFF_OB, f);
     for (int i = 0; i < OUTPUT_BUCKETS; i++) { i32 b = i32(std::lround(w[OFF_OB + size_t(i)] * nnue::QA * nnue::QB)); fwrite(&b, 4, 1, f); }
     return fclose(f) == 0;
+}
+
+// Start from a finished network. A single-bucket network becomes the shared base of a bucketed one.
+static bool import_net(const std::string& path, float* w) {
+    FILE* f = fopen(path.c_str(), "rb");
+    if (!f) return false;
+    nnue::FileHeader h;
+    bool ok = fread(&h, sizeof h, 1, f) == 1 && !std::memcmp(h.magic, "OMNN", 4) && h.hidden == HIDDEN && h.outputBuckets == OUTPUT_BUCKETS &&
+              (h.inputBuckets == 1 || h.inputBuckets == nnue::KING_BUCKETS);
+    if (ok) {
+        const size_t nft = size_t(768) * h.inputBuckets * HIDDEN, rest = OFF_OB - N_FT;
+        std::vector<i16> q(nft + rest);
+        i32 b[OUTPUT_BUCKETS];
+        ok = fread(q.data(), 2, q.size(), f) == q.size() && fread(b, 4, OUTPUT_BUCKETS, f) == OUTPUT_BUCKETS;
+        std::memset(w, 0, N_PARAM * 4);
+        float* ft = FACTOR && h.inputBuckets == 1 ? w + OFF_BASE : w;
+        for (size_t i = 0; i < nft; i++) ft[i] = float(q[i]) / nnue::QA;
+        for (size_t i = 0; i < rest; i++) w[N_FT + i] = float(q[nft + i]) / float(N_FT + i < OFF_OW ? nnue::QA : nnue::QB);
+        for (int i = 0; i < OUTPUT_BUCKETS; i++) w[OFF_OB + size_t(i)] = float(b[i]) / float(nnue::QA * nnue::QB);
+    }
+    fclose(f);
+    return ok;
 }
 
 struct Stats {
@@ -125,7 +163,7 @@ struct Stats {
 };
 
 int main(int argc, char** argv) {
-    std::string data, out = "nets/new.nnue", resume, log;
+    std::string data, out = "nets/new.nnue", resume, init, log;
     int epochs = 30, threads = 2;
     size_t batch = 16384, maxPos = 90000000;
     float lr0 = 1e-3f, lr1 = 2e-5f, wdl = 0.25f, wd = 1e-2f;
@@ -147,6 +185,7 @@ int main(int argc, char** argv) {
         else if (k == "--wd") wd = std::stof(v);
         else if (k == "--threads") threads = std::stoi(v);
         else if (k == "--resume") resume = v;
+        else if (k == "--init") init = v;
         else if (k == "--log") log = v;
         else if (k == "--seed") seed = std::stoull(v);
         else if (k == "--max-positions") maxPos = std::stoull(v);
@@ -216,6 +255,11 @@ int main(int argc, char** argv) {
     for (size_t i = 0; i < N_FT; i++) W->p[i] = float(rng.unit() * 2 - 1) * 0.08f;
     for (size_t i = OFF_FTB; i < OFF_OW; i++) W->p[i] = 0.1f;
     for (size_t i = OFF_OW; i < OFF_OB; i++) W->p[i] = float(rng.unit() * 2 - 1) / std::sqrt(2.0f * HIDDEN) * 1.7f;
+    if constexpr (FACTOR) for (size_t i = 0; i < N_FT; i++) { if (i < size_t(768) * HIDDEN) W->p[OFF_BASE + i] = W->p[i]; W->p[i] = 0; }
+    if (!init.empty()) {
+        if (!import_net(init, W->p)) { fprintf(stderr, "cannot start from %s\n", init.c_str()); return 1; }
+        printf("initialised from %s\n", init.c_str());
+    }
     if (!resume.empty()) {
         FILE* f = fopen(resume.c_str(), "rb");
         if (!f || fread(W->p, 4, N_PARAM, f) != N_PARAM) { fprintf(stderr, "bad checkpoint\n"); return 1; }
@@ -236,11 +280,11 @@ int main(int argc, char** argv) {
     std::string hist;
     const auto t0 = std::chrono::steady_clock::now();
     double valLoss = 0, valWdl = 0, trainLoss = 0;
-    for (int ep = 1; ep <= epochs; ep++) {
+    for (int ep = init.empty() ? 1 : 0; ep <= epochs; ep++) {
         for (size_t i = train.size(); i > 1; i--) std::swap(train[i - 1], train[(unsigned __int128)rng.next() * i >> 64]);
         double lossSum = 0;
         float lr = 0;
-        for (size_t b = 0; b < steps; b++, step++) {
+        for (size_t b = 0; ep && b < steps; b++, step++) {   // epoch 0 only validates the starting network
             std::vector<double> l(size_t(threads), 0.0);
             const float prog = float(step) / float(totalSteps);
             const float warm = std::min(1.0f, float(step + 1) / 200.0f);
@@ -279,7 +323,7 @@ int main(int argc, char** argv) {
         printf("epoch %d/%d lr %.6f train %.6f val %.6f val_result %.6f  %.0f pos/s\n", ep, epochs, lr, trainLoss, valLoss, valWdl, double(step * batch) / sec);
         fflush(stdout);
         char row[160];
-        snprintf(row, sizeof row, "%s[%.6f, %.6f, %.6f]", ep > 1 ? ", " : "", trainLoss, valLoss, valWdl);
+        snprintf(row, sizeof row, "%s[%.6f, %.6f, %.6f]", hist.empty() ? "" : ", ", trainLoss, valLoss, valWdl);
         hist += row;
         if (!export_net(out, W->p)) { fprintf(stderr, "cannot write %s\n", out.c_str()); return 1; }
     }
@@ -290,7 +334,7 @@ int main(int argc, char** argv) {
                        "  \"train_positions\": %zu,\n  \"validation_positions\": %zu,\n  \"epochs\": %d,\n  \"batch\": %zu,\n  \"lr\": [%g, %g],\n  \"wdl_weight\": %g,\n  \"weight_decay\": %g,\n  \"seed\": %llu,\n"
                        "  \"resumed_from\": \"%s\",\n  \"final_train_loss\": %.6f,\n  \"final_validation_loss\": %.6f,\n  \"final_validation_result_loss\": %.6f,\n  \"seconds\": %.0f,\n  \"history_train_val_result\": [%s]\n}\n",
                     version.c_str(), nnue::KING_BUCKETS, HIDDEN, OUTPUT_BUCKETS, data.c_str(), stats, train.size(), val.size(), epochs, batch, double(lr0), double(lr1), double(wdl), double(wd), (unsigned long long)seed,
-                    resume.c_str(), trainLoss, valLoss, valWdl, std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(), hist.c_str());
+                    (init.empty() ? resume : init).c_str(), trainLoss, valLoss, valWdl, std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(), hist.c_str());
             fclose(f);
         }
 }
