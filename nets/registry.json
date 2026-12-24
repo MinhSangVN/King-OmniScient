@@ -527,7 +527,7 @@
     },
     {
       "name": "gen5-h768",
-      "status": "candidate",
+      "status": "rejected",
       "created": "2026-12-24 02:23 UTC",
       "sha256": "09559401e79a5f384abe510248d8726aae79ad64e797d0352a38be2e5373cf64",
       "hidden": 768,
@@ -544,7 +544,23 @@
         "gen3.osg",
         "gen4.osg",
         "gen5.osg"
-      ]
+      ],
+      "benchmark": {
+        "opponent": "gen5-h512",
+        "file": "benchmark/results/gen5-h768-vs-gen5-h512.json",
+        "limit": "10000 nodes",
+        "games": 3000,
+        "elo": -0.5,
+        "error95": 10.2,
+        "sprt": {
+          "bounds": [
+            0,
+            10
+          ],
+          "llr": -2.02,
+          "verdict": "inconclusive"
+        }
+      }
     }
   ]
 }
