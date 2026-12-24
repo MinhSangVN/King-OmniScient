@@ -1,5 +1,5 @@
 {
-  "champion": "gen4-h512-e36",
+  "champion": "gen5-h512",
   "networks": [
     {
       "name": "gen0-h256",
@@ -454,7 +454,7 @@
     },
     {
       "name": "gen4-h512-e36",
-      "status": "champion",
+      "status": "superseded",
       "created": "2026-12-23 18:50 UTC",
       "sha256": "c76e7860d7a3679c4ed1f0e3c9b52ac3b57219218947407e54fcbfaf0266e9b3",
       "hidden": 512,
@@ -487,6 +487,64 @@
           "verdict": "accepted"
         }
       }
+    },
+    {
+      "name": "gen5-h512",
+      "status": "champion",
+      "created": "2026-12-24 01:34 UTC",
+      "sha256": "01b3b73fe01a4522443dcb0b9ddd49da309e4e9949109044f4abecbe12eaedbb",
+      "hidden": 512,
+      "king_buckets": 1,
+      "architecture": "(768x1 -> 512)x2 -> 1x8 SCReLU, mirrored",
+      "train_positions": 29519665,
+      "validation_loss": 0.003271,
+      "epochs": 36,
+      "wdl_weight": 0,
+      "log": "nets/logs/gen5-h512.json",
+      "data": [
+        "gen1.osg",
+        "gen2.osg",
+        "gen3.osg",
+        "gen4.osg",
+        "gen5.osg"
+      ],
+      "benchmark": {
+        "opponent": "gen4-h512-e36",
+        "file": "benchmark/results/gen5-h512-vs-gen4-h512-e36.json",
+        "limit": "10000 nodes",
+        "games": 609,
+        "elo": 43.6,
+        "error95": 22.9,
+        "sprt": {
+          "bounds": [
+            0,
+            10
+          ],
+          "llr": 2.96,
+          "verdict": "accepted"
+        }
+      }
+    },
+    {
+      "name": "gen5-h768",
+      "status": "candidate",
+      "created": "2026-12-24 02:23 UTC",
+      "sha256": "09559401e79a5f384abe510248d8726aae79ad64e797d0352a38be2e5373cf64",
+      "hidden": 768,
+      "king_buckets": 1,
+      "architecture": "(768x1 -> 768)x2 -> 1x8 SCReLU, mirrored",
+      "train_positions": 29519665,
+      "validation_loss": 0.00326,
+      "epochs": 30,
+      "wdl_weight": 0,
+      "log": "nets/logs/gen5-h768.json",
+      "data": [
+        "gen1.osg",
+        "gen2.osg",
+        "gen3.osg",
+        "gen4.osg",
+        "gen5.osg"
+      ]
     }
   ]
 }
