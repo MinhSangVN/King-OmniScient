@@ -62,6 +62,7 @@ void Worker::update_quiet(Stack* ss, Move m, int bonus) {
     const Position& p = ss->pos;
     const int pc = p.board[m.from()];
     gravity(main_entry(*h, p, m), bonus);
+    if (trial(3) && ss->ply < 4) gravity(h->low[ss->ply][m.from_to()], bonus);
     gravity(h->pawn[p.pawnKey & 511][pc][m.to()], bonus);
     update_cont(ss, pc, m.to(), bonus);
 }
@@ -92,6 +93,8 @@ int Worker::correction(const Stack* ss) const {
             P::CorrNonPawn * (h->corrNonPawn[0][us][p.nonPawnKey[0] & CORR_MASK] + h->corrNonPawn[1][us][p.nonPawnKey[1] & CORR_MASK]);
     if ((ss - 1)->move && (ss - 2)->move)
         c += P::CorrCont * h->corrCont[(ss - 2)->piece][(ss - 2)->move.to()][(ss - 1)->piece][(ss - 1)->move.to()];
+    if (trial(2) && (ss - 1)->move && (ss - 4)->move)
+        c += P::CorrCont * h->corrCont4[(ss - 4)->piece][(ss - 4)->move.to()][(ss - 1)->piece][(ss - 1)->move.to()];
     return c / 1024;
 }
 int Worker::corrected(const Stack* ss, int raw) const {
@@ -108,6 +111,8 @@ void Worker::update_correction(const Stack* ss, int diff, int depth) {
     gravity(h->corrNonPawn[1][us][p.nonPawnKey[1] & CORR_MASK], b, CORR_MAX);
     if ((ss - 1)->move && (ss - 2)->move)
         gravity(h->corrCont[(ss - 2)->piece][(ss - 2)->move.to()][(ss - 1)->piece][(ss - 1)->move.to()], b, CORR_MAX);
+    if (trial(2) && (ss - 1)->move && (ss - 4)->move)
+        gravity(h->corrCont4[(ss - 4)->piece][(ss - 4)->move.to()][(ss - 1)->piece][(ss - 1)->move.to()], b, CORR_MAX);
 }
 
 // ------------------------------------------------------------------ move picker
@@ -150,6 +155,7 @@ struct MovePicker {
             int v = main_entry(*w.h, p, m) + w.cont_score(ss, pc, m.to());
             if (on(F_CONTHIST)) v += (*(ss - 6)->cont)[pc][m.to()] / 2;
             if (on(F_PAWNHIST)) v += w.h->pawn[p.pawnKey & 511][pc][m.to()];
+            if (trial(3) && ss->ply < 4) v += 8 * w.h->low[ss->ply][m.from_to()] / (1 + ss->ply);
             if (m == cm) v += 6000;
             if (danger[pt] & bb(m.from())) v += P::ThreatEscape * (pt == QUEEN ? 2 : 1);
             if (danger[pt] & bb(m.to())) v -= P::ThreatEscape * (pt == QUEEN ? 2 : 1);
@@ -366,7 +372,7 @@ int Worker::qsearch(Stack* ss, int alpha, int beta) {
                     best = std::max(best, futility);
                     continue;
                 }
-                if (mc > 3 && !p.gives_check(m) && (ss - 1)->move && m.to() != (ss - 1)->move.to()) continue;
+                if (mc > 3 - trial(4) && !p.gives_check(m) && (ss - 1)->move && m.to() != (ss - 1)->move.to()) continue;
             }
         }
         do_move(ss, m);
@@ -437,6 +443,8 @@ int Worker::search(Stack* ss, int alpha, int beta, int depth, bool cut) {
     if (!PV && !excluded && on(F_TT_CUTOFF) && tt.hit && tt.depth >= depth + (tt.score > beta) && tt.score != SCORE_NONE &&
         (tt.bound & (tt.score >= beta ? BOUND_LOWER : BOUND_UPPER)) && (cut == (tt.score >= beta) || depth > 6)) {
         if (tt.move && !ttNoisy && tt.score >= beta) update_quiet(ss, tt.move, std::min(P::HistBonusMul * depth, P::HistBonusMax) / 2);
+        if (trial(7) && tt.score >= beta && (ss - 1)->move && !(ss - 1)->move.is_noisy() && (ss - 1)->count <= 3)
+            update_cont(ss - 1, (ss - 1)->piece, (ss - 1)->move.to(), -std::min(P::HistMalusMul * depth, P::HistMalusMax));
         if (p.rule50 < 90) return tt.score;
     }
 
@@ -500,7 +508,7 @@ int Worker::search(Stack* ss, int alpha, int beta, int depth, bool cut) {
         if (on(F_RFP) && depth <= P::RfpDepth && !is_decisive(eval) && !is_loss(beta) && (!tt.move || ttNoisy || !ss->ttPv) &&
             eval - (P::RfpMargin * depth - P::RfpImproving * improving - 25 * oppWorse + corr / 2) >= beta)
             return beta + (eval - beta) / 3;
-        if (on(F_NULL_MOVE) && (ss - 1)->move && eval >= beta && depth >= 2 && ply >= nmpMinPly && !is_loss(beta) &&
+        if (on(F_NULL_MOVE) && (ss - 1)->move && (cut || !trial(0)) && eval >= beta && depth >= 2 && ply >= nmpMinPly && !is_loss(beta) &&
             ss->eval >= beta + P::NmpMargin - P::NmpDepthSlope * depth && p.non_pawn(us)) {
             const int r = (P::NmpBase + P::NmpDepthMul * depth) / 1024 + std::min((eval - beta) / P::NmpEvalDiv, 3) + improving;
             do_null(ss);
@@ -542,6 +550,10 @@ int Worker::search(Stack* ss, int alpha, int beta, int depth, bool cut) {
         }
     }
 
+    // Cheap variant for a deep enough lower bound far above beta.
+    if (trial(1) && !PV && !excluded && tt.hit && (tt.bound & BOUND_LOWER) && tt.depth >= depth - 4 && tt.score != SCORE_NONE &&
+        tt.score >= beta + 400 && !is_decisive(beta) && !is_decisive(tt.score)) return beta + 400;
+
     // --- move loop
     MovePicker mp(*this, ss, tt.move, false, 0);
     Move m, bestMove, quiets[64], noisies[32];
@@ -550,7 +562,7 @@ int Worker::search(Stack* ss, int alpha, int beta, int depth, bool cut) {
     while ((m = mp.next())) {
         if (m == excluded) continue;
         if (root && std::none_of(roots.begin() + pvIdx, roots.end(), [&](const RootMove& r) { return r.move == m; })) continue;
-        mc++;
+        ss->count = ++mc;
         const bool noisy = m.is_noisy();
         const int pc = p.board[m.from()];
         const int hist = noisy ? capture_entry(*h, p, m) : main_entry(*h, p, m) + cont_score(ss, pc, m.to());
@@ -614,7 +626,7 @@ int Worker::search(Stack* ss, int alpha, int beta, int depth, bool cut) {
             r -= hist * 1024 / (noisy ? P::LmrNoisyHist : P::LmrHist);
             r -= corr * 8;
             r += alphaRaises * 400;
-            const int rd = std::clamp(nd - r / 1024, 1, nd + PV);
+            const int rd = std::clamp(nd - r / 1024, 1, nd + (PV || trial(5)));
             ss->reduction = r;
             s = -search<false>(ss + 1, -alpha - 1, -alpha, rd, true);
             ss->reduction = 0;
@@ -683,6 +695,7 @@ int Worker::search(Stack* ss, int alpha, int beta, int depth, bool cut) {
         update_cont(ss - 1, (ss - 1)->piece, (ss - 1)->move.to(), b);
         gravity(main_entry(*h, (ss - 1)->pos, (ss - 1)->move), b / 2);
     }
+    if (trial(6) && !PV && best >= beta && !is_decisive(best) && !is_decisive(beta)) best = (best * depth + beta) / (depth + 1);
     best = std::min(best, maxScore);
     if (best <= origAlpha && !root) ss->ttPv = ss->ttPv || ((ss - 1)->ttPv && depth > 3);
     if (!excluded && !(root && pvIdx)) {

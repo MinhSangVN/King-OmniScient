@@ -66,10 +66,10 @@ def champion_arch(r):
 def selfplay(a, gen):
     r = load()
     os.makedirs(a.data_dir, exist_ok=True)
-    out = f"{a.data_dir}/gen{gen}.osg"
+    out = f"{a.data_dir}/gen{gen}{f'-s{a.shard}' if a.shard else ''}.osg"
     must(["make", "-s", "-B", "bin/selfplay", *champion_arch(r)])
     must(["bin/selfplay", "--out", out, "--positions", str(a.positions), "--minutes", str(a.minutes), "--nodes", str(a.nodes),
-          "--threads", str(a.threads), "--generation", str(gen), "--seed", str(1000 + gen), "--openings", "opening/lines.epd"])
+          "--threads", str(a.threads), "--generation", str(gen), "--seed", str(1000 + gen + 100000 * a.shard), "--openings", "opening/lines.epd"])
     return out
 
 
@@ -137,6 +137,7 @@ def main():
     p.add_argument("--minutes", type=int, default=60)
     p.add_argument("--positions", type=int, default=10**9)
     p.add_argument("--nodes", type=int, default=5000)
+    p.add_argument("--shard", type=int, default=0, help="number of this machine; every shard plays different games")
     p.add_argument("--threads", type=int, default=os.cpu_count())
     p.add_argument("--epochs", type=int, default=12)
     p.add_argument("--init", help="continue from this network instead of starting from random weights")

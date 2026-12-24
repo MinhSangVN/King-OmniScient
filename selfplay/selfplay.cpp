@@ -134,7 +134,7 @@ int main(int argc, char** argv) {
     if (!out) { perror(cfg.out.c_str()); return 1; }
     if (ftell(out) == 0) fwrite("OSG1\0\0\0\0", 1, 8, out);
     std::mutex mu;
-    std::atomic<u64> total{0};
+    std::atomic<u64> total{0}, searched{0};
     u64 games = 0, wdl[3] = {}, src[4] = {}, rejected = 0;
     const auto t0 = arena::Clk::now();
     auto lastPrint = t0;
@@ -172,12 +172,14 @@ int main(int argc, char** argv) {
             w->set_position(p, {});
             w->roots.clear();
             w->run(lim, nullptr);
+            searched += w->node_count();
             if (std::abs(w->roots[0].score) > (s == SRC_ENDGAME ? 500 : 300)) { std::lock_guard lk(mu); rejected++; continue; }
 
             lim.softNodes = cfg.nodes;
             lim.nodes = cfg.nodes * 6;
             std::vector<u64> keys{p.key};
             rec.clear();
+            u64 nodes = 0;
             int result = -1, winRun = 0, drawRun = 0, ply = 0;
             while (result < 0) {
                 MoveList l;
@@ -190,6 +192,7 @@ int main(int argc, char** argv) {
                 w->set_position(p, keys);
                 w->roots.clear();
                 w->run(lim, nullptr);
+                nodes += w->node_count();
                 const Move m = w->roots[0].move;
                 const int sc = w->roots[0].score, ws = p.stm ? -sc : sc;
                 rec.push_back({m.v, i16(sc)});
@@ -211,6 +214,7 @@ int main(int argc, char** argv) {
             fwrite(&h, sizeof h, 1, out);
             fwrite(rec.data(), sizeof(GameMove), rec.size(), out);
             total += rec.size();
+            searched += nodes;
             games++;
             wdl[result]++;
             src[s]++;
@@ -230,6 +234,8 @@ int main(int argc, char** argv) {
     for (int i = 0; i < cfg.threads; i++) th.emplace_back(worker, i);
     for (auto& t : th) t.join();
     fclose(out);
-    printf("DONE positions %llu games %llu seconds %.0f nodes %llu generation %d seed %llu\n", (unsigned long long)total.load(), (unsigned long long)games, arena::ms_since(t0) / 1000,
+    const double sec = arena::ms_since(t0) / 1000;
+    printf("SPEED %.0f positions/s, %.2f million nodes/s, %.0f nodes per position\n", double(total) / sec, double(searched) / sec / 1e6, double(searched) / double(std::max<u64>(1, total)));
+    printf("DONE positions %llu games %llu seconds %.0f nodes %llu generation %d seed %llu\n", (unsigned long long)total.load(), (unsigned long long)games, sec,
            (unsigned long long)cfg.nodes, cfg.generation, (unsigned long long)cfg.seed);
 }

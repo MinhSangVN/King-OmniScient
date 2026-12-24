@@ -53,6 +53,8 @@ struct Histories {
     Move counter[12][64];
     i16 corrPawn[2][16384], corrMinor[2][16384], corrNonPawn[2][2][16384];
     i16 corrCont[12][64][12][64];
+    i16 corrCont4[12][64][12][64];
+    i16 low[4][4096];                // near the root: ply, from-to
     void clear();
 };
 
@@ -65,6 +67,7 @@ struct Stack {
     int cutoffs;
     int reduction;
     int doubleExt;
+    int count;                // number of the move being searched
     bool ttPv, ttHit;
     PieceTo* cont;            // continuation table selected by `move`
 };

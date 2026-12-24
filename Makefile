@@ -77,6 +77,7 @@ endef
 $(eval $(call TOOL,selfplay,selfplay/selfplay.cpp))
 $(eval $(call TOOL,train,training/train.cpp))
 bin/train: EXTRA += -ffast-math
+$(eval $(call TOOL,label-quality,training/label_quality.cpp))
 $(eval $(call TOOL,match,benchmark/match.cpp))
 $(eval $(call TOOL,spsa,tuning/spsa.cpp))
 $(eval $(call TOOL,makebook,opening/makebook.cpp))

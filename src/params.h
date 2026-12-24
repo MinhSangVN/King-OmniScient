@@ -77,9 +77,11 @@ namespace omni::P {
 #ifdef OMNI_TUNE
 #define X(n, d, lo, hi, st) inline int n = d;
 inline u32 Disabled = 0;
+inline u32 Experiment = 0;  // bit mask of candidate changes under test, never set in release builds
 #else
 #define X(n, d, lo, hi, st) inline constexpr int n = d;
 inline constexpr u32 Disabled = 0;
+inline constexpr u32 Experiment = 0;
 #endif
 OMNI_PARAMS(X)
 #undef X
@@ -100,5 +102,6 @@ inline constexpr const char* FeatureName[F_NB] = {
     "correction history", "threat-aware butterfly history", "qsearch futility", "mate distance pruning",
     "aspiration windows", "upcoming-repetition detection", "TT cutoffs", "double/triple/negative extensions",
     "hindsight depth adjustment", "check extension", "material scaling of eval"};
+inline bool trial(int i) { return P::Experiment >> i & 1; }
 inline bool on(Feature f) { return !(P::Disabled >> f & 1); }
 }  // namespace omni

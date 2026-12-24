@@ -70,7 +70,7 @@ struct Uci {
                   << "option name UseNNUE type check default true\n"
                   << "option name EvalFile type string default <embedded>\n";
 #ifdef OMNI_TUNE
-        std::cout << "option name DisableFeatures type spin default 0 min 0 max 67108863\n";
+        std::cout << "option name DisableFeatures type spin default 0 min 0 max 67108863\noption name Experiment type spin default 0 min 0 max 2147483647\n";
 #define X(n, d, lo, hi, st) std::cout << "option name " #n " type spin default " << d << " min " << lo << " max " << hi << "\n";
         OMNI_PARAMS(X)
 #undef X
@@ -120,6 +120,7 @@ struct Uci {
         }
 #ifdef OMNI_TUNE
         else if (key == "disablefeatures") P::Disabled = u32(std::atoi(value.c_str()));
+        else if (key == "experiment") P::Experiment = u32(std::atoi(value.c_str()));
 #define X(n, d, lo, hi, st) else if (name == #n) { P::n = num(lo, hi); init_search(); }
         OMNI_PARAMS(X)
 #undef X
