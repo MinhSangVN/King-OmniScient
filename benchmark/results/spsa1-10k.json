@@ -1,0 +1,11 @@
+{
+  "engine": "spsa1",
+  "event": "OmniScient test",
+  "date": "2026.12.23",
+  "concurrency": 2,
+  "seconds": 284,
+  "openings": "opening/suite.epd",
+  "results": [
+    {"opponent": "base", "limit": "10000 nodes", "opponent_limit": "10000 nodes", "games": 1204, "wins": 441, "draws": 448, "losses": 315, "score": 0.5523, "elo": 36.5, "error95": 15.0, "pentanomial": [29, 130, 207, 158, 78], "forfeits": 0, "sprt": {"bounds": [0, 5], "llr": 2.95, "verdict": "accepted"}}
+  ]
+}

@@ -1,0 +1,9 @@
+bin/
+build/
+data/
+__pycache__/
+*.ckpt
+*.osg
+*.o
+*.gcda
+dist/

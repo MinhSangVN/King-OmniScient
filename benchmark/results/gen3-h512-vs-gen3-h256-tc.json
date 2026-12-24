@@ -1,0 +1,11 @@
+{
+  "engine": "gen3-h512",
+  "event": "OmniScient test",
+  "date": "2026.12.23",
+  "concurrency": 2,
+  "seconds": 1563,
+  "openings": "opening/suite.epd",
+  "results": [
+    {"opponent": "gen3-h256", "limit": "3+0.03", "opponent_limit": "3+0.03", "games": 420, "wins": 83, "draws": 258, "losses": 79, "score": 0.5048, "elo": 3.3, "error95": 21.2, "pentanomial": [7, 50, 97, 44, 12], "forfeits": 0, "sprt": {"bounds": [0, 5], "llr": 0.00, "verdict": "none"}}
+  ]
+}

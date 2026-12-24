@@ -1,0 +1,35 @@
+{
+ "version": "gen3-h512 + SPSA 1",
+ "limit": "4+0.04",
+ "scale": "CCRL 40/15",
+ "rating": 3553,
+ "low95": 3521,
+ "high95": 3591,
+ "games": 360,
+ "anchors": {
+  "stash32": 3203.0,
+  "stash35": 3303.0,
+  "stash37": 3372.0
+ },
+ "stash32": {
+  "games": 120,
+  "win": 96,
+  "draw": 20,
+  "loss": 4,
+  "performance": 3555
+ },
+ "stash35": {
+  "games": 120,
+  "win": 86,
+  "draw": 26,
+  "loss": 8,
+  "performance": 3572
+ },
+ "stash37": {
+  "games": 120,
+  "win": 66,
+  "draw": 41,
+  "loss": 13,
+  "performance": 3537
+ }
+}

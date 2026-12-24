@@ -1,0 +1,1 @@
+spsa1 vs base, nodes=50000, seed 8, stopped at the 29 minute limit: 1480 games +389 =783 -308  score 52.7%  elo +19.0 +/- 11.9
